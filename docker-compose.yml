@@ -1,0 +1,35 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: shortener_app
+        ports:
+            - "8000:8000"
+        volumes:
+            - .:/var/www
+        environment:
+            - DB_CONNECTION=pgsql
+            - DB_HOST=db
+            - DB_PORT=5432
+            - DB_DATABASE=shortener
+            - DB_USERNAME=shortener
+            - DB_PASSWORD=secret
+        depends_on:
+            - db
+        command: php artisan serve --host=0.0.0.0 --port=8000
+
+    db:
+        image: postgres:15
+        container_name: shortener_db
+        environment:
+            POSTGRES_DB: shortener
+            POSTGRES_USER: shortener
+            POSTGRES_PASSWORD: secret
+        ports:
+            - "5432:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+
+volumes:
+    postgres_data:
